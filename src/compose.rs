@@ -554,16 +554,27 @@ pub fn compose_email(
         let colors = derive_ui_colors(theme);
         let available_width = cols.saturating_sub(LABEL_WIDTH + 2) as usize;
 
+        // queue!(
+        //     stdout,
+        //     cursor::MoveTo(0, 0),
+        //     SetBackgroundColor(colors.menu_bg),
+        //     Clear(ClearType::UntilNewLine),
+        //     SetForegroundColor(colors.accent),
+        //     Print(format!("Compose Email ({})", account.email))
+        // )
+        //     .unwrap();
         queue!(
             stdout,
             cursor::MoveTo(0, 0),
             SetBackgroundColor(colors.menu_bg),
             Clear(ClearType::UntilNewLine),
             SetForegroundColor(colors.accent),
+            Print(format!("xpine ({}) - ", env!("CARGO_PKG_VERSION"))),
+            SetForegroundColor(colors.title),
             Print(format!("Compose Email ({})", account.email))
         )
             .unwrap();
-
+        
         let mut current_y = 1;
         let mut active_cursor_x = 0;
         let mut active_cursor_y = 0;

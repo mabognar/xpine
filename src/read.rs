@@ -212,13 +212,21 @@ fn render_headers(
         )?;
     }
 
+    // queue!(
+    //     stdout,
+    //     cursor::MoveTo(0, 0),
+    //     SetForegroundColor(r_colors.accent),
+    //     Print(format!("View Email ({})", active_email))
+    // )?;
     queue!(
         stdout,
         cursor::MoveTo(0, 0),
         SetForegroundColor(r_colors.accent),
+        Print(format!("xpine ({}) - ", env!("CARGO_PKG_VERSION"))),
+        SetForegroundColor(r_colors.title),
         Print(format!("View Email ({})", active_email))
     )?;
-
+    
     if is_deleted {
         queue!(
             stdout,

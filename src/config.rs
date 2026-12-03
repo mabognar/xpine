@@ -60,6 +60,7 @@ pub struct UiColors {
     pub menu_bg: Color,
     pub selected_bg: Color,
     pub accent: Color,
+    pub title: Color,
     pub date_color: Color,
     pub flag_n: Color,
     pub flag_d: Color,
@@ -232,8 +233,19 @@ impl ConfigExt for Editor {
         }
     }
 
+    // fn update_cursor_color(&self) {
+    //     print!("\x1b]12;#888888\x07");
+    //     let _ = std::io::stdout().flush();
+    // }
     fn update_cursor_color(&self) {
-        print!("\x1b]12;#888888\x07");
+        let is_dark = self
+            .theme_set
+            .themes
+            .get(&self.current_theme)
+            .map(crate::theme::is_dark_theme)
+            .unwrap_or(true);
+        let cursor_hex = if is_dark { "#646464" } else { "#b4b4b4" };
+        print!("\x1b]12;{cursor_hex}\x07");
         let _ = std::io::stdout().flush();
     }
 }

@@ -9,6 +9,7 @@ use syntect::easy::HighlightLines;
 use crate::app::{App, AppMode};
 use crate::editor::{Editor, MenuState};
 pub(crate) use crate::theme::derive_ui_colors;
+use crate::config::UiColors;
 
 const DEFAULT_FOLDERS: &[&str] = &[
     "inbox",
@@ -114,29 +115,55 @@ fn draw_menu_pair(
     )
 }
 
+// fn begin_header_bar(
+//     stdout: &mut io::Stdout,
+//     title: &str,
+//     menu_bg: Color,
+//     accent: Color,
+// ) -> io::Result<()> {
+//     queue!(
+//         stdout,
+//         cursor::MoveTo(0, 0),
+//         SetBackgroundColor(menu_bg),
+//         terminal::Clear(ClearType::CurrentLine),
+//         SetForegroundColor(accent),
+//         Print(title)
+//     )
+// }
+//
+// fn draw_header_bar(
+//     stdout: &mut io::Stdout,
+//     title: &str,
+//     menu_bg: Color,
+//     accent: Color,
+// ) -> io::Result<()> {
+//     begin_header_bar(stdout, title, menu_bg, accent)?;
+//     queue!(stdout, ResetColor)
+// }
+
 fn begin_header_bar(
     stdout: &mut io::Stdout,
-    title: &str,
-    menu_bg: Color,
-    accent: Color,
+    subtitle: &str,
+    colors: UiColors,
 ) -> io::Result<()> {
     queue!(
         stdout,
         cursor::MoveTo(0, 0),
-        SetBackgroundColor(menu_bg),
+        SetBackgroundColor(colors.menu_bg),
         terminal::Clear(ClearType::CurrentLine),
-        SetForegroundColor(accent),
-        Print(title)
+        SetForegroundColor(colors.accent),
+        Print(format!("xpine ({}) - ", env!("CARGO_PKG_VERSION"))),
+        SetForegroundColor(colors.title),
+        Print(subtitle)
     )
 }
 
 fn draw_header_bar(
     stdout: &mut io::Stdout,
-    title: &str,
-    menu_bg: Color,
-    accent: Color,
+    subtitle: &str,
+    colors: UiColors,
 ) -> io::Result<()> {
-    begin_header_bar(stdout, title, menu_bg, accent)?;
+    begin_header_bar(stdout, subtitle, colors)?;
     queue!(stdout, ResetColor)
 }
 
@@ -898,23 +925,40 @@ impl UiExt for Editor {
                 queue!(stdout, cursor::MoveTo(0, i as u16))?;
 
                 match line {
+                    // HelpLine::Title(t) => {
+                    //     let display_title = t.replace(
+                    //         "xpine - ",
+                    //         &format!("xpine ({}) - ", env!("CARGO_PKG_VERSION")),
+                    //     );
+                    //     queue!(
+                    //         stdout,
+                    //         SetBackgroundColor(colors.menu_bg),
+                    //         terminal::Clear(ClearType::CurrentLine),
+                    //         SetForegroundColor(colors.accent),
+                    //         Print(&display_title),
+                    //         ResetColor,
+                    //         SetBackgroundColor(colors.bg)
+                    //     )?;
+                    // }
+                    // HelpLine::Header(h) => {
+                    //     queue!(stdout, SetForegroundColor(colors.date_color), Print(*h))?;
+                    // }
                     HelpLine::Title(t) => {
-                        let display_title = t.replace(
-                            "xpine - ",
-                            &format!("xpine ({}) - ", env!("CARGO_PKG_VERSION")),
-                        );
+                        let subtitle = t.strip_prefix("xpine - ").unwrap_or(t);
                         queue!(
-                            stdout,
-                            SetBackgroundColor(colors.menu_bg),
-                            terminal::Clear(ClearType::CurrentLine),
-                            SetForegroundColor(colors.accent),
-                            Print(&display_title),
-                            ResetColor,
-                            SetBackgroundColor(colors.bg)
-                        )?;
+                         stdout,
+                         SetBackgroundColor(colors.menu_bg),
+                         terminal::Clear(ClearType::CurrentLine),
+                         SetForegroundColor(colors.accent),
+                         Print(format!("xpine ({}) - ", env!("CARGO_PKG_VERSION"))),
+                         SetForegroundColor(colors.title),
+                         Print(subtitle),
+                         ResetColor,
+                         SetBackgroundColor(colors.bg)
+                     )?;
                     }
                     HelpLine::Header(h) => {
-                        queue!(stdout, SetForegroundColor(colors.date_color), Print(*h))?;
+                        queue!(stdout, SetForegroundColor(colors.title), Print(*h))?;
                     }
                     HelpLine::Text(t) => {
                         queue!(stdout, SetForegroundColor(colors.fg), Print(*t))?;
@@ -1116,12 +1160,13 @@ fn draw_address_book(
     let theme = &theme_provider.theme_set.themes[&theme_provider.current_theme];
     let colors = derive_ui_colors(theme);
 
-    draw_header_bar(
-        stdout,
-        &format!("xpine ({}) - Address Book", env!("CARGO_PKG_VERSION")),
-        colors.menu_bg,
-        colors.accent,
-    )?;
+    // draw_header_bar(
+    //     stdout,
+    //     &format!("xpine ({}) - Address Book", env!("CARGO_PKG_VERSION")),
+    //     colors.menu_bg,
+    //     colors.accent,
+    // )?;
+    draw_header_bar(stdout, "Address Book", colors)?;
 
     let items_per_page = (rows.saturating_sub(4) as usize).max(1);
     let start_idx = scroll_window_start(selected_idx, items_per_page);
@@ -1223,12 +1268,13 @@ fn draw_email_accounts(
     let theme = &theme_provider.theme_set.themes[&theme_provider.current_theme];
     let colors = derive_ui_colors(theme);
 
-    draw_header_bar(
-        stdout,
-        &format!("xpine ({}) - Email Accounts", env!("CARGO_PKG_VERSION")),
-        colors.menu_bg,
-        colors.accent,
-    )?;
+    // draw_header_bar(
+    //     stdout,
+    //     &format!("xpine ({}) - Email Accounts", env!("CARGO_PKG_VERSION")),
+    //     colors.menu_bg,
+    //     colors.accent,
+    // )?;
+    draw_header_bar(stdout, "Email Accounts", colors)?;
 
     let items_per_page = (rows.saturating_sub(4) as usize).max(1);
     let start_idx = scroll_window_start(selected_idx, items_per_page);
@@ -1339,16 +1385,21 @@ fn draw_email_list(
     let theme = &theme_provider.theme_set.themes[&theme_provider.current_theme];
     let colors = derive_ui_colors(theme);
 
+    // begin_header_bar(
+    //     stdout,
+    //     &format!(
+    //         "xpine ({}) - {} ({})",
+    //         env!("CARGO_PKG_VERSION"),
+    //         app.current_folder,
+    //         app.active_account.email
+    //     ),
+    //     colors.menu_bg,
+    //     colors.accent,
+    // )?;
     begin_header_bar(
         stdout,
-        &format!(
-            "xpine ({}) - {} ({})",
-            env!("CARGO_PKG_VERSION"),
-            app.current_folder,
-            app.active_account.email
-        ),
-        colors.menu_bg,
-        colors.accent,
+        &format!("{} ({})", app.current_folder, app.active_account.email),
+        colors,
     )?;
 
     if let Some(ref query) = app.search_query {
@@ -1570,16 +1621,22 @@ fn draw_folder_list(
     let theme = &theme_provider.theme_set.themes[&theme_provider.current_theme];
     let colors = derive_ui_colors(theme);
 
-    let header_title = if step == 0 {
-        format!("xpine ({}) - Select Account", env!("CARGO_PKG_VERSION"))
+    // let header_title = if step == 0 {
+    //     format!("xpine ({}) - Select Account", env!("CARGO_PKG_VERSION"))
+    // } else {
+    //     format!(
+    //         "xpine ({}) - Folders ({})",
+    //         env!("CARGO_PKG_VERSION"),
+    //         app.active_account.email
+    //     )
+    // };
+    // draw_header_bar(stdout, &header_title, colors.menu_bg, colors.accent)?;
+    let header_subtitle = if step == 0 {
+        String::from("Select Account")
     } else {
-        format!(
-            "xpine ({}) - Folders ({})",
-            env!("CARGO_PKG_VERSION"),
-            app.active_account.email
-        )
+        format!("Folders ({})", app.active_account.email)
     };
-    draw_header_bar(stdout, &header_title, colors.menu_bg, colors.accent)?;
+    draw_header_bar(stdout, &header_subtitle, colors)?;
 
     let items_count = if step == 0 {
         app.accounts.len()
@@ -1682,11 +1739,16 @@ fn draw_main_menu(
         ("Q", "QUIT", "Leave the xpine program"),
     ];
 
+    // draw_header_bar(
+    //     stdout,
+    //     &format!("xpine ({}) - Main Menu ({})", current_version, app.active_account.email),
+    //     colors.menu_bg,
+    //     colors.accent,
+    // )?;
     draw_header_bar(
         stdout,
-        &format!("xpine ({}) - Main Menu ({})", current_version, app.active_account.email),
-        colors.menu_bg,
-        colors.accent,
+        &format!("Main Menu ({})", app.active_account.email),
+        colors,
     )?;
 
     let x = (cols / 2).saturating_sub(25);
@@ -1765,12 +1827,13 @@ fn draw_settings(
     let theme = &theme_provider.theme_set.themes[&theme_provider.current_theme];
     let colors = derive_ui_colors(theme);
 
-    draw_header_bar(
-        stdout,
-        &format!("xpine ({}) - Settings", env!("CARGO_PKG_VERSION")),
-        colors.menu_bg,
-        colors.accent,
-    )?;
+    // draw_header_bar(
+    //     stdout,
+    //     &format!("xpine ({}) - Settings", env!("CARGO_PKG_VERSION")),
+    //     colors.menu_bg,
+    //     colors.accent,
+    // )?;
+    draw_header_bar(stdout, "Settings", colors)?;
 
     let options = [
         ("    Sort Newest First", theme_provider.sort_newest_first),
@@ -1824,7 +1887,8 @@ fn draw_settings(
         cursor::MoveTo(10, theme_y),
         SetForegroundColor(colors.fg),
         Print("Theme: "),
-        SetForegroundColor(colors.accent),
+        // SetForegroundColor(colors.accent),
+        SetForegroundColor(colors.title),
         Print(&theme_provider.current_theme),
         ResetColor
     )?;
