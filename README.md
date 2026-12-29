@@ -141,8 +141,8 @@ first account. `xpine` will safely and locally store your configurations in `~/.
 If you are using Yahoo, Apple iCloud, or prefer to connect to Gmail via standard IMAP instead of OAuth, 
 you cannot use your regular email account password to log into `xpine`.
 
-Modern email providers require you to generate a unique **Application-Specific Password**. This is a 
-special 16-character password created just for `xpine` that allows it to securely sync your mail.
+These providers require an **Application-Specific Password** to sync mail. Generate a separate app
+password for `xpine` using your provider’s instructions below.
 
 *Note: For almost all providers, you **must** have Two-Factor Authentication (2FA) enabled on your 
 account before the option to create an App Password will appear.*
@@ -175,6 +175,12 @@ account before the option to create an App Password will appear.*
 5. Enter your standard Apple ID password to confirm.
 6. Apple will reveal a 16-character password (formatted like `xxxx-xxxx-xxxx-xxxx`). 
 7. Copy this password and use it as your `xpine` password.
+
+### **Free Custom Domain Email**
+1. Sign in to webmail for [Free Custom Domain Email](https://freecustomdomain.email/) and create a mailbox app password under **Mail apps**.
+2. In `xpine`, open **Email Accounts** and add an account using **Basic IMAP (Yahoo/Legacy/Other)**.
+3. Enter your full mailbox address in **Email**, and paste the mailbox app password in **Password**.
+4. Enter `mail.freecustomdomain.email` in both server fields. Set **IMAP Port** to `993` (implicit TLS) and **SMTP Port** to `587` (STARTTLS).
 
 **Troubleshooting:**
 * Never type the spaces. Even if the provider displays the password with spaces (e.g., `abcd efgh ijkl mnop`), always enter it into `xpine` as a single continuous string (`abcdefghijklmnop`).
